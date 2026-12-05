@@ -81,9 +81,12 @@ def load_general():
 def build_variants():
     soul = read(REPO / "soul.md").strip() + "\n"
     skill = read(REPO / "skills" / "ai-thinking" / "SKILL.md")
-    m = re.search(r"^## 做法细则.*?(?=^## 认识本质)", skill, re.S | re.M)
+    # v36 起做法细则挪到 modules/execution.md（到「执行」一节为止）；旧版仍在 SKILL.md 里
+    ex = REPO / "skills" / "ai-thinking" / "modules" / "execution.md"
+    src = read(ex) if ex.exists() else skill
+    m = re.search(r"^## 做法细则.*?(?=^## (认识本质|执行))", src, re.S | re.M)
     if not m:
-        sys.exit("SKILL.md 里找不到「做法细则」到「认识本质」之间的段落")
+        sys.exit("找不到「做法细则」段落")
     detail = m.group(0).strip() + "\n"
     out = HERE / "variants"
     out.mkdir(exist_ok=True)
