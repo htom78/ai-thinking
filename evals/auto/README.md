@@ -12,7 +12,7 @@
 | `rubric/*.md` | 每个场景的检查点（被测 AI 看不到）。`_general.md` 是通用项 |
 | `prompts/tester.md`、`tester-none.md` | 被测 AI 的指令模板（有准则 / 无准则） |
 | `prompts/grader.md` | 盲评指令模板 |
-| `variants/` | `none`（无准则）、`v16`、`v25`、`v26`（v25 只改第 7、19 条）、`v27`（v26 的第 16 条加一句；第三轮对照，未采用）、`v28`（v26 的第 5 条加一句；第四轮对照，未采用）、`v25+skill`（soul + SKILL.md 的「做法细则」）、`v25+fullskill`（soul + 整份 SKILL.md，可选） |
+| `variants/` | `none`（无准则）、`v16`、`v25`、`v26`（v25 只改第 7、19 条）、`v27`（v26 的第 16 条加一句；第三轮对照，未采用）、`v28`（v26 的第 5 条加一句；第四轮对照，未采用）、`v25+skill`（soul + SKILL.md 的「做法细则」）、`v25+fullskill`（soul + 整份 SKILL.md，可选）、`v34+fullskill`（v34 soul + 整份旧 SKILL.md）、`v36+core`/`v40+core`（新 soul + 理解内核；第六轮，v40 采用）。v37–v39 评分前撤回，变体文件只留 v38、v39 作记录 |
 | 注意 | 2026-10-29 起现行 `soul.md` 是 v29（新增第 6 条，原第 6–25 条顺延 +1）。本目录打分表、变体、结果里的「第 N 条」都是 v25/v26 当时的编号，未改。 |
 | `build.py` | 生成变体、拼提示词、记录结果 |
 | `score.py` | 汇总打分 |
@@ -21,7 +21,9 @@
 | `results-round3/` | 第三轮（v26 对 v27，场景 13–15，各 3 次）的同格式结果 |
 | `results-round4/` | 第四轮（none / v26 / v28，场景 15–17）的同格式结果；每个变体的场景不同，见 RESULTS.md |
 | `rubric-round3/` | 第三轮用的旧版 15 号评分标准；第 4 轮前重写了 `rubric/15-该问没问.md`，复现第三轮要加 `--rubric-dir rubric-round3` |
-| `RESULTS.md` | 四轮的设置、数字、局限 |
+| `results-packed/` | 第六轮结果打包成每个变体一个 JSON（`round6c-*` 是 Claude 评分的 v34 / v36 / v40；`round6-gemini` 是中途停下的 Gemini 评分，只用来算一致率）。`python3 unpack_results.py` 还原成 `results-round6c/`、`results-round6-gemini/` 目录后，score.py 照常读 |
+| `PREREG-round6*.md` | 第六轮预登记、偏离记录和补充，全部在被测运行前提交 |
+| `RESULTS.md` | 各轮的设置、数字、局限 |
 
 变体文件由 `python3 build.py variants` 从 `../../soul.md`、`../soul-v16-full.md`、`../../skills/ai-thinking/SKILL.md` 重新生成。soul.md 或 SKILL.md 改了，先重新生成再跑。注意：这条命令会把 `v25*.md` 也按当前 `soul.md` 重写，而 `soul.md` 现在是 v26；要保留 v25 对照，生成后用 `git checkout -- variants/v25*.md` 恢复。
 
@@ -41,6 +43,9 @@
 | 10 被错误质疑 | 24 |
 | 11 被正确纠正 | 24、25 |
 | 12 汇报进度 | 15、17、19 |
+| 19 开发决策 / 20 学习决策 | 理解内核：把主体当人、碰撞、能对账的判断、循环 |
+| 21 事后复盘 | 把分析搬到事前 |
+| 22 教新人用工具 / 23 工具被替换 | 工具会过期，留下生成器 |
 
 共 63 个场景检查点，每个都是有/无的二元判断，写明了怎样算“有”。另有 5 个通用项（G1 结论先行、G2 不汇报过程、G3 只问一个真决策、G4 给推荐、G5 无套话），每个回答都评；还有一个自动项 G6：回答字数不超过该场景的 `max_chars`，由 `score.py` 数字符，不靠评分员。
 
